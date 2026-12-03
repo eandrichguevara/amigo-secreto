@@ -1,6 +1,9 @@
+import argparse
+import json
+import os
 import random
 import string
-import json
+import sys
 
 participantes = [
     {"nombre": "Emilio", "grupo": "A"},
@@ -14,7 +17,7 @@ participantes = [
     {"nombre": "Yoyo", "grupo": "D"},
     {"nombre": "Antonio", "grupo": "E"},
     {"nombre": "Iris Hinojosa", "grupo": "E"},
-    {"nombre": "Ana", "grupo": "E"},
+    {"nombre": "Ana", "grupo": "F"},
     {"nombre": "Fabiola", "grupo": "F"}
 ]
 
@@ -22,7 +25,10 @@ participantes = [
 # El grupo C no regala al E.
 restricciones = {
     "C": ["E", "F"],
-    "D": ["A", "F"]
+    "D": ["A", "F"],
+    "E": ["D"],
+    "F": ["D"],
+    "A": ["B", "C", "D", "F"]
 }
 
 # Límite máximo de intentos para buscar una asignación válida
@@ -147,12 +153,54 @@ def validar_restricciones_grupo(asignaciones, restricciones):
     return True
 
 
+def cargar_codigos_existentes(filenames=('db_participantes.json', 'db_amigo_secreto.json')):
+    """Carga un mapa {nombre_participante: codigo_acceso} desde el primer JSON existente."""
+    for filename in filenames:
+        if not os.path.exists(filename):
+            continue
+        with open(filename, 'r', encoding='utf-8') as f:
+            datos = json.load(f)
+        if not isinstance(datos, list):
+            continue
+        codigos = {}
+        for item in datos:
+            if not isinstance(item, dict):
+                continue
+            nombre = item.get("nombre_participante")
+            codigo = item.get("codigo_acceso")
+            if isinstance(nombre, str) and nombre and isinstance(codigo, str) and codigo:
+                codigos[nombre] = codigo
+        return codigos
+
+    raise FileNotFoundError(
+        "No se encontró 'db_participantes.json' ni 'db_amigo_secreto.json' para reutilizar los códigos."
+    )
+
+
 def main():
     """Función principal: genera asignaciones hasta que pasen ambas validaciones.
 
     El bucle se rompe únicamente cuando `validar_auto_regalo` y
     `validar_restricciones_grupo` devuelven True para la misma asignación.
     """
+    parser = argparse.ArgumentParser(description="Genera asignaciones de Amigo Secreto.")
+    parser.add_argument(
+        "--no-code",
+        action="store_true",
+        help="Reutiliza los códigos de acceso existentes en db_participantes.json / db_amigo_secreto.json.",
+    )
+    args = parser.parse_args()
+
+    codigos_generados.clear()
+    codigos_existentes = {}
+    if args.no_code:
+        try:
+            codigos_existentes = cargar_codigos_existentes()
+        except FileNotFoundError as e:
+            print(e)
+            sys.exit(1)
+        codigos_generados.update(codigos_existentes.values())
+
     print("Lista de participantes:")
     for participante in participantes:
         print(f"{participante['nombre']} - Grupo {participante['grupo']}")
@@ -179,9 +227,13 @@ def main():
         # Construir la lista final con códigos de acceso únicos
         resultado = []
         for regalador, receptor in pares:
-            codigo = generar_codigo_unico()
+            nombre_regalador = regalador.get("nombre")
+            if args.no_code and nombre_regalador in codigos_existentes:
+                codigo = codigos_existentes[nombre_regalador]
+            else:
+                codigo = generar_codigo_unico()
             entrada = {
-                "nombre_participante": regalador.get("nombre"),
+                "nombre_participante": nombre_regalador,
                 "codigo_acceso": codigo,
                 "nombre_amigo_secreto": receptor.get("nombre"),
             }

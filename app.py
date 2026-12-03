@@ -54,6 +54,18 @@ def resultado():
         return render_template('index.html', error='Código inválido, inténtalo nuevamente', codigo=codigo)
 
 
+@app.route('/<codigo>')
+def resultado_por_url(codigo):
+    if '.' in codigo:
+        return '', 404
+    participante = buscar_por_codigo(codigo)
+    if participante:
+        return render_template('resultado.html',
+                               nombre=participante['nombre_participante'],
+                               amigo=participante['nombre_amigo_secreto'])
+    return render_template('index.html', error='Código inválido, inténtalo nuevamente', codigo=codigo)
+
+
 if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5000))
     app.run(host='0.0.0.0', port=port)

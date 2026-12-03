@@ -101,12 +101,8 @@
 				document.body.appendChild(div);
 			}
 
-			form.addEventListener("submit", async (e) => {
-				e.preventDefault();
+			async function buscarCodigo(codigo) {
 				alertContainer.innerHTML = "";
-				const codigo = (input.value || "").trim().toUpperCase();
-				if (!codigo) return showError("Ingresa un código");
-
 				try {
 					const res = await fetch("/api/buscar", {
 						method: "POST",
@@ -127,7 +123,21 @@
 					console.error(err);
 					showError("Error de conexión");
 				}
+			}
+
+			form.addEventListener("submit", async (e) => {
+				e.preventDefault();
+				const codigo = (input.value || "").trim().toUpperCase();
+				if (!codigo) return showError("Ingresa un código");
+				await buscarCodigo(codigo);
 			});
+
+			const pathCode = decodeURIComponent(window.location.pathname).replace(/^\/+|\/+$/g, "");
+			if (pathCode && !pathCode.includes("/") && !pathCode.includes(".")) {
+				const codigoUrl = pathCode.toUpperCase();
+				input.value = codigoUrl;
+				buscarCodigo(codigoUrl);
+			}
 		</script>
 	</body>
 </html>
