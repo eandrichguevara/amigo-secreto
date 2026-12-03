@@ -14,13 +14,15 @@ participantes = [
     {"nombre": "Yoyo", "grupo": "D"},
     {"nombre": "Antonio", "grupo": "E"},
     {"nombre": "Iris Hinojosa", "grupo": "E"},
-    {"nombre": "Ana", "grupo": "E"}
+    {"nombre": "Ana", "grupo": "E"},
+    {"nombre": "Fabiola", "grupo": "F"}
 ]
 
 # Restricciones por grupo: clave = grupo, valor = lista de grupos a los que no pueden regalar
 # El grupo C no regala al E.
 restricciones = {
-    "C": ["E"],
+    "C": ["E", "F"],
+    "D": ["A", "F"]
 }
 
 # Límite máximo de intentos para buscar una asignación válida
