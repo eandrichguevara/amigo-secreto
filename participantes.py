@@ -13,7 +13,8 @@ participantes = [
     {"nombre": "Renato", "grupo": "C"},
     {"nombre": "Eduardo", "grupo": "C"},
     {"nombre": "Martin", "grupo": "C"},
-    {"nombre": "Joaquin", "grupo": "D"},
+    {"nombre": "Joaquin chico", "grupo": "C"},
+    {"nombre": "Joaquin Escobar", "grupo": "D"},
     {"nombre": "Yoyo", "grupo": "D"},
     {"nombre": "Antonio", "grupo": "E"},
     {"nombre": "Iris Hinojosa", "grupo": "E"},
@@ -28,7 +29,6 @@ restricciones = {
     "D": ["A", "F"],
     "E": ["D"],
     "F": ["D"],
-    "A": ["B", "C", "D", "F"]
 }
 
 # Límite máximo de intentos para buscar una asignación válida
